@@ -1,6 +1,7 @@
+import { Link } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext.jsx";
 import { formatDate } from "../../utils/format.js";
-import { cardCls } from "../../components/styles.js";
+import { cardCls, secondaryBtnCls } from "../../components/styles.js";
 import Badge from "../../components/Badge.jsx";
 import EmptyState from "../../components/EmptyState.jsx";
 
@@ -19,9 +20,12 @@ export default function CompanyDashboard() {
 
   return (
     <div>
-      <div className="mb-6">
-        <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Company dashboard</h1>
-        <p className="mt-1 text-sm text-slate-500">Your account and verification status.</p>
+      <div className="mb-6 flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Company dashboard</h1>
+          <p className="mt-1 text-sm text-slate-500">Your account and verification status.</p>
+        </div>
+        <Link to="/company/drives" className={secondaryBtnCls}>Manage drives</Link>
       </div>
 
       <div className={cardCls + " p-6"}>

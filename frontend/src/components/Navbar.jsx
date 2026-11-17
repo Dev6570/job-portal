@@ -1,5 +1,6 @@
-import { useNavigate } from "react-router-dom";
+import { NavLink, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext.jsx";
+import { navLinksForRole } from "../auth/roles.js";
 import { secondaryBtnCls } from "./styles.js";
 import Badge, { roleTone } from "./Badge.jsx";
 import Logo from "./Logo.jsx";
@@ -13,6 +14,7 @@ export default function Navbar() {
     navigate("/login");
   }
 
+  const links = user ? navLinksForRole(user.role) : [];
   const initial = user && user.email ? user.email.charAt(0).toUpperCase() : "?";
 
   return (
@@ -24,6 +26,23 @@ export default function Navbar() {
             Job &amp; Internship Portal
           </span>
         </div>
+        {links.length > 0 && (
+          <nav className="ml-6 mr-auto flex items-center gap-1" aria-label="Main">
+            {links.map((link) => (
+              <NavLink
+                key={link.to}
+                to={link.to}
+                end={link.end}
+                className={({ isActive }) =>
+                  "rounded-lg px-3 py-1.5 text-sm font-medium transition " +
+                  (isActive ? "bg-indigo-50 text-indigo-700" : "text-slate-600 hover:bg-slate-100 hover:text-slate-900")
+                }
+              >
+                {link.label}
+              </NavLink>
+            ))}
+          </nav>
+        )}
         {user && (
           <div className="flex items-center gap-3">
             <div className="hidden items-center gap-2.5 sm:flex">
