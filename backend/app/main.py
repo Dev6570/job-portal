@@ -6,6 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.admin.router import router as admin_router
 from app.audit import AuditLogMiddleware
 from app.auth.router import router as auth_router
+from app.drives.router import router as drives_router
 from app.jobs.archival import start_scheduler, stop_scheduler
 
 
@@ -31,6 +32,7 @@ app.add_middleware(AuditLogMiddleware)
 
 app.include_router(auth_router)
 app.include_router(admin_router)
+app.include_router(drives_router)
 
 
 @app.get("/health")

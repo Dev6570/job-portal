@@ -1,3 +1,4 @@
+import enum
 import uuid
 from datetime import datetime, timezone
 
@@ -10,12 +11,16 @@ from sqlalchemy import (
     String,
     Text,
 )
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database import Base
 from app.roles import UserRole
 
-__all__ = ["User", "Student", "Company", "AuditLog", "UserRole", "utcnow"]
+__all__ = [
+    "User", "Student", "Company", "AuditLog", "Drive",
+    "DriveType", "DriveStatus", "UserRole", "utcnow",
+]
 
 
 def utcnow() -> datetime:
@@ -90,3 +95,39 @@ class AuditLog(Base):
     path: Mapped[str] = mapped_column(String(500), nullable=False)
     status_code: Mapped[int] = mapped_column(Integer, nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
+
+
+class DriveType(str, enum.Enum):
+    job = "job"
+    internship = "internship"
+
+
+class DriveStatus(str, enum.Enum):
+    open = "open"
+    closed = "closed"
+
+
+class Drive(Base):
+    """
+    A job/internship posting by a company (Member B's table; column names
+    follow the build doc). Never hard-deleted: later tables (applications)
+    will reference drives, so "deleting" a drive sets status = closed.
+    """
+
+    __tablename__ = "drives"
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    company_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("companies.id"), index=True, nullable=False)
+    title: Mapped[str] = mapped_column(String(255), nullable=False)
+    type: Mapped[DriveType] = mapped_column(Enum(DriveType), nullable=False)
+    description: Mapped[str | None] = mapped_column(Text)
+    # Free text on purpose ("12 LPA", "30000 / month") - no currency modelling.
+    ctc_or_stipend: Mapped[str | None] = mapped_column(String(100))
+    # {"branches": [...], "min_cgpa": 7.5, "max_backlogs": 0, "batch_years": [...]}
+    # Validated by EligibilityRules on write; evaluated by app/drives/eligibility.py.
+    eligibility_rules_json: Mapped[dict] = mapped_column(JSONB, nullable=False, default=dict)
+    deadline: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    status: Mapped[DriveStatus] = mapped_column(Enum(DriveStatus), default=DriveStatus.open, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
+
+    company: Mapped["Company"] = relationship()
