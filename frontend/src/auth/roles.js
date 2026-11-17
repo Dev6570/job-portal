@@ -14,3 +14,21 @@ export function homePathForRole(role) {
       return "/login";
   }
 }
+
+// Top-nav links per role. Admin has a single page, so no nav row.
+export function navLinksForRole(role) {
+  switch (role) {
+    case ROLES.COMPANY:
+      return [
+        { to: "/company", label: "Dashboard", end: true },
+        { to: "/company/drives", label: "Drives", end: false },
+      ];
+    case ROLES.STUDENT:
+      return [
+        { to: "/student", label: "Dashboard", end: true },
+        { to: "/student/drives", label: "Drives", end: false },
+      ];
+    default:
+      return [];
+  }
+}
