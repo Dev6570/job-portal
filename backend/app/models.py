@@ -4,22 +4,26 @@ from datetime import datetime, timezone
 
 from sqlalchemy import (
     Boolean,
+    CheckConstraint,
     DateTime,
     Enum,
     ForeignKey,
     Integer,
     String,
     Text,
+    UniqueConstraint,
 )
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
+from app.applications.status import ApplicationStatus
 from app.database import Base
 from app.roles import UserRole
 
 __all__ = [
     "User", "Student", "Company", "AuditLog", "Drive",
-    "DriveType", "DriveStatus", "UserRole", "utcnow",
+    "DriveType", "DriveStatus", "Application", "ApplicationStatus",
+    "UserRole", "utcnow",
 ]
 
 
@@ -131,3 +135,39 @@ class Drive(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
 
     company: Mapped["Company"] = relationship()
+
+
+class Application(Base):
+    """
+    A student's application to a drive (Member C's table).
+
+    One application per (drive, student), enforced by a DB unique constraint so
+    two simultaneous requests cannot both succeed. Its leading column is
+    drive_id, so it also serves as the index for "applicants of a drive".
+    Status changes follow app/applications/status.py.
+    """
+
+    __tablename__ = "applications"
+    __table_args__ = (
+        UniqueConstraint("drive_id", "student_id", name="uq_applications_drive_student"),
+        CheckConstraint(
+            "match_score IS NULL OR (match_score >= 0 AND match_score <= 100)",
+            name="ck_applications_match_score_range",
+        ),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    drive_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("drives.id"), nullable=False)
+    student_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("students.id"), index=True, nullable=False)
+    status: Mapped[ApplicationStatus] = mapped_column(
+        Enum(ApplicationStatus), default=ApplicationStatus.applied, nullable=False
+    )
+    # 0-100 resume/drive match. Stays NULL until the resume-parsing module fills it.
+    match_score: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    applied_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=utcnow, onupdate=utcnow, nullable=False
+    )
+
+    drive: Mapped["Drive"] = relationship()
+    student: Mapped["Student"] = relationship()
