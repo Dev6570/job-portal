@@ -27,6 +27,7 @@ export function navLinksForRole(role) {
       return [
         { to: "/student", label: "Dashboard", end: true },
         { to: "/student/drives", label: "Drives", end: false },
+        { to: "/student/profile", label: "Profile", end: false },
       ];
     default:
       return [];

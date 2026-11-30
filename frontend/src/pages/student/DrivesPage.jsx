@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { listDrives } from "../../api/drives.js";
 import { useAuth } from "../../context/AuthContext.jsx";
 import { useLoad } from "../../hooks/useLoad.js";
@@ -73,7 +74,8 @@ export default function StudentDrivesPage() {
       {missing.length > 0 && (
         <p className="mb-4 rounded-lg border border-amber-200 bg-amber-50 px-3.5 py-3 text-sm text-amber-800">
           Your profile has no {missing.join(", ")}. Drives that filter on {missing.length > 1 ? "these" : "this"} will
-          show as not eligible until {missing.length > 1 ? "they are" : "it is"} filled in.
+          show as not eligible until {missing.length > 1 ? "they are" : "it is"} filled in.{" "}
+          <Link to="/student/profile" className="font-medium underline">Complete your profile</Link>
         </p>
       )}
 
