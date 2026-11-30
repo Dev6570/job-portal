@@ -12,6 +12,7 @@ import CompanyDashboard from "./pages/company/CompanyDashboard.jsx";
 import CompanyDrivesPage from "./pages/company/DrivesPage.jsx";
 import PostDrivePage from "./pages/company/PostDrivePage.jsx";
 import StudentDrivesPage from "./pages/student/DrivesPage.jsx";
+import StudentProfilePage from "./pages/student/ProfilePage.jsx";
 import NotFoundPage from "./pages/NotFoundPage.jsx";
 
 function HomeRedirect() {
@@ -56,6 +57,14 @@ export default function App() {
         element={
           <ProtectedRoute allowedRoles={[ROLES.STUDENT]}>
             <AppShell><StudentDrivesPage /></AppShell>
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/student/profile"
+        element={
+          <ProtectedRoute allowedRoles={[ROLES.STUDENT]}>
+            <AppShell><StudentProfilePage /></AppShell>
           </ProtectedRoute>
         }
       />

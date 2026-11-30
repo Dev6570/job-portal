@@ -25,7 +25,10 @@ export default function StudentDashboard() {
           <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Student dashboard</h1>
           <p className="mt-1 text-sm text-slate-500">Your account and profile details.</p>
         </div>
-        <Link to="/student/drives" className={secondaryBtnCls}>Browse drives</Link>
+        <div className="flex gap-2">
+          <Link to="/student/profile" className={secondaryBtnCls}>Edit profile</Link>
+          <Link to="/student/drives" className={secondaryBtnCls}>Browse drives</Link>
+        </div>
       </div>
 
       <div className={cardCls + " p-6"}>
