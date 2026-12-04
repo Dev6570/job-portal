@@ -1,16 +1,19 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
+import { applyToDrive, listMyApplications } from "../../api/applications.js";
 import { listDrives } from "../../api/drives.js";
+import { extractErrorMessage } from "../../api/errors.js";
 import { useAuth } from "../../context/AuthContext.jsx";
 import { useLoad } from "../../hooks/useLoad.js";
+import { appliedDriveIds, applyState } from "../../utils/applications.js";
 import { missingProfileFields, summarizeRules } from "../../utils/driveForm.js";
 import { formatDate } from "../../utils/format.js";
-import { cardCls, errorBoxCls } from "../../components/styles.js";
+import { cardCls, errorBoxCls, primarySmBtnCls } from "../../components/styles.js";
 import Badge from "../../components/Badge.jsx";
 import EmptyState from "../../components/EmptyState.jsx";
 import Spinner from "../../components/Spinner.jsx";
 
-function DriveCard({ drive }) {
+function DriveCard({ drive, state, applying, error, onApply }) {
   const eligibility = drive.eligibility;
   return (
     <li className={cardCls + " p-5"}>
@@ -45,6 +48,21 @@ function DriveCard({ drive }) {
       {eligibility && !eligibility.eligible && (
         <p className="mt-3 text-sm text-amber-800">{eligibility.reason}</p>
       )}
+
+      {state === "applied" && (
+        <p className="mt-4 flex items-center gap-3 text-sm">
+          <Badge tone="emerald">Applied</Badge>
+          <Link to="/student/applications" className="font-medium text-indigo-700 underline">View application</Link>
+        </p>
+      )}
+      {state === "can_apply" && (
+        <div className="mt-4">
+          <button type="button" className={primarySmBtnCls} disabled={applying} onClick={() => onApply(drive)}>
+            {applying ? "Applying..." : "Apply"}
+          </button>
+        </div>
+      )}
+      {error && <p className="mt-3 text-sm text-red-700" role="alert">{error}</p>}
     </li>
   );
 }
@@ -52,7 +70,32 @@ function DriveCard({ drive }) {
 export default function StudentDrivesPage() {
   const { user } = useAuth();
   const { data, error, loading } = useLoad(listDrives);
+  const applications = useLoad(listMyApplications);
   const [onlyEligible, setOnlyEligible] = useState(false);
+  const [applyingId, setApplyingId] = useState(null);
+  const [cardErrors, setCardErrors] = useState({});
+  // Drives applied to in this visit, so the button flips at once instead of
+  // waiting for the applications list to reload.
+  const [justApplied, setJustApplied] = useState(() => new Set());
+
+  const appliedIds = appliedDriveIds(applications.data);
+  for (const id of justApplied) appliedIds.add(id);
+
+  async function handleApply(drive) {
+    setCardErrors((prev) => ({ ...prev, [drive.id]: "" }));
+    setApplyingId(drive.id);
+    try {
+      await applyToDrive(drive.id);
+      setJustApplied((prev) => new Set(prev).add(drive.id));
+      applications.reload();
+    } catch (err) {
+      setCardErrors((prev) => ({ ...prev, [drive.id]: extractErrorMessage(err, "Could not apply") }));
+      // 409 = already applied elsewhere, or the drive just closed: resync.
+      if (err.response && err.response.status === 409) applications.reload();
+    } finally {
+      setApplyingId(null);
+    }
+  }
 
   const missing = missingProfileFields(user?.student_profile);
   const shown = (data || []).filter((d) => !onlyEligible || (d.eligibility && d.eligibility.eligible));
@@ -92,7 +135,16 @@ export default function StudentDrivesPage() {
         </div>
       ) : (
         <ul className="space-y-4">
-          {shown.map((drive) => <DriveCard key={drive.id} drive={drive} />)}
+          {shown.map((drive) => (
+            <DriveCard
+              key={drive.id}
+              drive={drive}
+              state={applyState(drive, appliedIds)}
+              applying={applyingId === drive.id}
+              error={cardErrors[drive.id]}
+              onApply={handleApply}
+            />
+          ))}
         </ul>
       )}
     </div>

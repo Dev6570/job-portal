@@ -6,7 +6,7 @@ import { useAuth } from "../../context/AuthContext.jsx";
 import { useLoad } from "../../hooks/useLoad.js";
 import { effectiveStatus, summarizeRules } from "../../utils/driveForm.js";
 import { formatDate } from "../../utils/format.js";
-import { cardCls, dangerSmBtnCls, errorBoxCls, primaryBtnCls, tdCls, thCls } from "../../components/styles.js";
+import { cardCls, dangerSmBtnCls, errorBoxCls, primaryBtnCls, secondaryBtnCls, tdCls, thCls } from "../../components/styles.js";
 import Badge from "../../components/Badge.jsx";
 import EmptyState from "../../components/EmptyState.jsx";
 import Spinner from "../../components/Spinner.jsx";
@@ -97,12 +97,17 @@ export default function CompanyDrivesPage() {
                         <td className={tdCls + " whitespace-nowrap text-slate-600"}>{formatDate(drive.deadline)}</td>
                         <td className={tdCls}><Badge tone={STATUS_TONES[status] || "slate"}>{status}</Badge></td>
                         <td className={tdCls + " text-right"}>
-                          {drive.status === "open" && (
-                            <button type="button" className={dangerSmBtnCls} disabled={closingId === drive.id}
-                              onClick={() => handleClose(drive)}>
-                              {closingId === drive.id ? "Closing..." : "Close"}
-                            </button>
-                          )}
+                          <div className="flex flex-wrap justify-end gap-2">
+                            <Link to={"/company/drives/" + drive.id + "/applicants"} className={secondaryBtnCls}>
+                              Applicants
+                            </Link>
+                            {drive.status === "open" && (
+                              <button type="button" className={dangerSmBtnCls} disabled={closingId === drive.id}
+                                onClick={() => handleClose(drive)}>
+                                {closingId === drive.id ? "Closing..." : "Close"}
+                              </button>
+                            )}
+                          </div>
                         </td>
                       </tr>
                     );
