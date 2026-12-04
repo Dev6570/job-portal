@@ -8,6 +8,8 @@ from app.applications.router import router as applications_router
 from app.audit import AuditLogMiddleware
 from app.auth.router import router as auth_router
 from app.drives.router import router as drives_router
+from app.interviews.router import router as interviews_router
+from app.notifications.router import router as notifications_router
 from app.students.router import router as students_router
 from app.jobs.archival import start_scheduler, stop_scheduler
 
@@ -37,6 +39,8 @@ app.include_router(admin_router)
 app.include_router(drives_router)
 app.include_router(students_router)
 app.include_router(applications_router)
+app.include_router(interviews_router)
+app.include_router(notifications_router)
 
 
 @app.get("/health")
