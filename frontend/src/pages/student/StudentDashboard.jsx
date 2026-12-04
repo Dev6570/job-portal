@@ -28,6 +28,7 @@ export default function StudentDashboard() {
         <div className="flex gap-2">
           <Link to="/student/profile" className={secondaryBtnCls}>Edit profile</Link>
           <Link to="/student/drives" className={secondaryBtnCls}>Browse drives</Link>
+          <Link to="/student/applications" className={secondaryBtnCls}>My applications</Link>
         </div>
       </div>
 
