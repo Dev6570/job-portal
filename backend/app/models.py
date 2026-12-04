@@ -23,7 +23,7 @@ from app.roles import UserRole
 __all__ = [
     "User", "Student", "Company", "AuditLog", "Drive",
     "DriveType", "DriveStatus", "Application", "ApplicationStatus",
-    "UserRole", "utcnow",
+    "InterviewSlot", "Notification", "UserRole", "utcnow",
 ]
 
 
@@ -171,3 +171,45 @@ class Application(Base):
 
     drive: Mapped["Drive"] = relationship()
     student: Mapped["Student"] = relationship()
+
+
+class InterviewSlot(Base):
+    """
+    One interview time window offered by a company for one of its drives
+    (Member C). A slot holds one student: it is booked when application_id is
+    set, and a student can only book it through an application that is at the
+    "interview" stage.
+
+    The unique constraint on application_id means one booking per application
+    (Postgres allows many NULLs, so unbooked slots do not collide). Booking
+    itself takes a row lock on the slot - see app/interviews/router.py.
+    """
+
+    __tablename__ = "interview_slots"
+    __table_args__ = (
+        UniqueConstraint("application_id", name="uq_interview_slots_application_id"),
+        CheckConstraint("ends_at > starts_at", name="ck_interview_slots_end_after_start"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    drive_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("drives.id"), index=True, nullable=False)
+    starts_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    ends_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    application_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("applications.id"), nullable=True)
+    booked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
+
+    drive: Mapped["Drive"] = relationship()
+    application: Mapped["Application | None"] = relationship()
+
+
+class Notification(Base):
+    """An in-app message for one user (written by interview booking for now)."""
+
+    __tablename__ = "notifications"
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id"), index=True, nullable=False)
+    message: Mapped[str] = mapped_column(Text, nullable=False)
+    is_read: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
