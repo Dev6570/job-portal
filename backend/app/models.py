@@ -23,7 +23,8 @@ from app.roles import UserRole
 __all__ = [
     "User", "Student", "Company", "AuditLog", "Drive",
     "DriveType", "DriveStatus", "Application", "ApplicationStatus",
-    "InterviewSlot", "Notification", "UserRole", "utcnow",
+    "InterviewSlot", "Notification", "Assessment", "AssessmentResult",
+    "UserRole", "utcnow",
 ]
 
 
@@ -213,3 +214,55 @@ class Notification(Base):
     message: Mapped[str] = mapped_column(Text, nullable=False)
     is_read: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
+
+
+class Assessment(Base):
+    """
+    An online multiple-choice test a company attaches to one of its drives
+    (Member C). One assessment per drive (unique drive_id).
+
+    questions_json is a list of {"question": str, "options": [str, ...],
+    "correct_index": int}. correct_index must never be sent to a student: the
+    student-facing schemas in app/assessments/schemas.py leave it out entirely.
+    There is no time limit in v1, so there is no duration column.
+    """
+
+    __tablename__ = "assessments"
+    __table_args__ = (UniqueConstraint("drive_id", name="uq_assessments_drive_id"),)
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    drive_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("drives.id"), nullable=False)
+    title: Mapped[str] = mapped_column(String(200), nullable=False)
+    questions_json: Mapped[list] = mapped_column(JSONB, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
+
+    drive: Mapped["Drive"] = relationship()
+
+
+class AssessmentResult(Base):
+    """
+    One student's single attempt at an assessment, scored on the server.
+    The unique (assessment_id, student_id) constraint means two simultaneous
+    submits cannot both be stored; its leading column also serves as the index
+    for "results of an assessment". score = number of correct answers and
+    total_questions is copied at submit time so the result stays meaningful.
+    """
+
+    __tablename__ = "assessment_results"
+    __table_args__ = (
+        UniqueConstraint("assessment_id", "student_id", name="uq_assessment_results_assessment_student"),
+        CheckConstraint(
+            "score >= 0 AND score <= total_questions",
+            name="ck_assessment_results_score_range",
+        ),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    assessment_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("assessments.id"), nullable=False)
+    student_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("students.id"), index=True, nullable=False)
+    score: Mapped[int] = mapped_column(Integer, nullable=False)
+    total_questions: Mapped[int] = mapped_column(Integer, nullable=False)
+    submitted_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
+
+    assessment: Mapped["Assessment"] = relationship()
+    student: Mapped["Student"] = relationship()
