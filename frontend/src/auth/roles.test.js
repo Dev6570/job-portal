@@ -2,9 +2,9 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { homePathForRole, navLinksForRole, ROLES } from "./roles.js";
 
-test("company gets Drives, student gets Drives and Applications, admin gets none", () => {
+test("company gets Drives, student gets Drives, Applications and Interviews, admin gets none", () => {
   assert.deepEqual(navLinksForRole(ROLES.COMPANY).map((l) => l.to), ["/company", "/company/drives"]);
-  assert.deepEqual(navLinksForRole(ROLES.STUDENT).map((l) => l.to), ["/student", "/student/drives", "/student/applications", "/student/profile"]);
+  assert.deepEqual(navLinksForRole(ROLES.STUDENT).map((l) => l.to), ["/student", "/student/drives", "/student/applications", "/student/interviews", "/student/profile"]);
   assert.deepEqual(navLinksForRole(ROLES.ADMIN), []);
   assert.deepEqual(navLinksForRole("nonsense"), []);
 });

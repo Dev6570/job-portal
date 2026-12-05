@@ -36,6 +36,13 @@ function ApplicationCard({ application }) {
         ) : (
           <PipelineSteps status={application.status} />
         )}
+        {application.status === "interview" && (
+          <p className="mt-4 text-sm">
+            <Link to="/student/interviews" className="font-medium text-indigo-600 hover:text-indigo-800">
+              Pick an interview time
+            </Link>
+          </p>
+        )}
       </div>
     </li>
   );

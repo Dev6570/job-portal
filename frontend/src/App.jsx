@@ -14,6 +14,8 @@ import PostDrivePage from "./pages/company/PostDrivePage.jsx";
 import StudentDrivesPage from "./pages/student/DrivesPage.jsx";
 import StudentApplicationsPage from "./pages/student/ApplicationsPage.jsx";
 import ApplicantsPage from "./pages/company/ApplicantsPage.jsx";
+import StudentInterviewsPage from "./pages/student/InterviewsPage.jsx";
+import InterviewSlotsPage from "./pages/company/InterviewSlotsPage.jsx";
 import StudentProfilePage from "./pages/student/ProfilePage.jsx";
 import NotFoundPage from "./pages/NotFoundPage.jsx";
 
@@ -71,6 +73,14 @@ export default function App() {
         }
       />
       <Route
+        path="/student/interviews"
+        element={
+          <ProtectedRoute allowedRoles={[ROLES.STUDENT]}>
+            <AppShell><StudentInterviewsPage /></AppShell>
+          </ProtectedRoute>
+        }
+      />
+      <Route
         path="/student/profile"
         element={
           <ProtectedRoute allowedRoles={[ROLES.STUDENT]}>
@@ -100,6 +110,15 @@ export default function App() {
         element={
           <ProtectedRoute allowedRoles={[ROLES.COMPANY]}>
             <AppShell><ApplicantsPage /></AppShell>
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/company/drives/:driveId/interviews"
+        element={
+          <ProtectedRoute allowedRoles={[ROLES.COMPANY]}>
+            <AppShell><InterviewSlotsPage /></AppShell>
           </ProtectedRoute>
         }
       />

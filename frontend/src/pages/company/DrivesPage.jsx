@@ -101,6 +101,9 @@ export default function CompanyDrivesPage() {
                             <Link to={"/company/drives/" + drive.id + "/applicants"} className={secondaryBtnCls}>
                               Applicants
                             </Link>
+                            <Link to={"/company/drives/" + drive.id + "/interviews"} className={secondaryBtnCls}>
+                              Interviews
+                            </Link>
                             {drive.status === "open" && (
                               <button type="button" className={dangerSmBtnCls} disabled={closingId === drive.id}
                                 onClick={() => handleClose(drive)}>

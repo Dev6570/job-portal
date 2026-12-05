@@ -4,6 +4,7 @@ import { navLinksForRole } from "../auth/roles.js";
 import { secondaryBtnCls } from "./styles.js";
 import Badge, { roleTone } from "./Badge.jsx";
 import Logo from "./Logo.jsx";
+import NotificationBell from "./NotificationBell.jsx";
 
 export default function Navbar() {
   const { user, logout } = useAuth();
@@ -45,6 +46,7 @@ export default function Navbar() {
         )}
         {user && (
           <div className="flex items-center gap-3">
+            <NotificationBell />
             <div className="hidden items-center gap-2.5 sm:flex">
               <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-indigo-100 text-sm font-semibold text-indigo-700" aria-hidden="true">
                 {initial}
