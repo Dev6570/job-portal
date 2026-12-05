@@ -28,6 +28,7 @@ export function navLinksForRole(role) {
         { to: "/student", label: "Dashboard", end: true },
         { to: "/student/drives", label: "Drives", end: false },
         { to: "/student/applications", label: "Applications", end: false },
+        { to: "/student/assessments", label: "Assessments", end: false },
         { to: "/student/interviews", label: "Interviews", end: false },
         { to: "/student/profile", label: "Profile", end: false },
       ];
