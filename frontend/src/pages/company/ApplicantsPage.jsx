@@ -65,7 +65,10 @@ function ApplicantsList({ driveId }) {
           <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Applicants</h1>
           <p className="mt-1 text-sm text-slate-500">{drive ? drive.title : "Students who applied to this drive."}</p>
         </div>
-        <Link to="/company/drives" className={secondaryBtnCls}>Back to drives</Link>
+        <div className="flex flex-wrap gap-2">
+          <Link to={"/company/drives/" + driveId + "/interviews"} className={secondaryBtnCls}>Interview slots</Link>
+          <Link to="/company/drives" className={secondaryBtnCls}>Back to drives</Link>
+        </div>
       </div>
 
       {actionError && <p className={errorBoxCls + " mb-3"} role="alert">{actionError}</p>}
