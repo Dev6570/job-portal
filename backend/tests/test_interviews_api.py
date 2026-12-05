@@ -288,11 +288,11 @@ def test_listing_access_rules(world):
 def test_company_can_delete_an_unbooked_slot(world):
     w = world
     drive = _drive(w)
-    slot = _db_slot(w, drive)
-    r = w.client.delete(f"/interviews/slots/{slot.id}", headers=_auth(w.co_user))
+    slot_id = _db_slot(w, drive).id  # read now: the object is gone after the delete
+    r = w.client.delete(f"/interviews/slots/{slot_id}", headers=_auth(w.co_user))
     assert r.status_code == 204
     w.db.expire_all()
-    assert w.db.get(InterviewSlot, slot.id) is None
+    assert w.db.get(InterviewSlot, slot_id) is None
 
 
 def test_booked_slot_cannot_be_deleted(world):
