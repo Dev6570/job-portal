@@ -67,6 +67,7 @@ function ApplicantsList({ driveId }) {
         </div>
         <div className="flex flex-wrap gap-2">
           <Link to={"/company/drives/" + driveId + "/interviews"} className={secondaryBtnCls}>Interview slots</Link>
+          <Link to={"/company/drives/" + driveId + "/assessment"} className={secondaryBtnCls}>Assessment</Link>
           <Link to="/company/drives" className={secondaryBtnCls}>Back to drives</Link>
         </div>
       </div>
