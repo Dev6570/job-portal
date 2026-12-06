@@ -8,6 +8,7 @@ import { effectiveStatus, summarizeRules } from "../../utils/driveForm.js";
 import { formatDate } from "../../utils/format.js";
 import { cardCls, dangerSmBtnCls, errorBoxCls, primaryBtnCls, secondaryBtnCls, tdCls, thCls } from "../../components/styles.js";
 import Badge from "../../components/Badge.jsx";
+import { SkillBadges } from "../../components/SkillPicker.jsx";
 import EmptyState from "../../components/EmptyState.jsx";
 import Spinner from "../../components/Spinner.jsx";
 
@@ -93,6 +94,7 @@ export default function CompanyDrivesPage() {
                               <Badge key={part} tone="slate">{part}</Badge>
                             ))}
                           </div>
+                          <SkillBadges skills={drive.required_skills} />
                         </td>
                         <td className={tdCls + " whitespace-nowrap text-slate-600"}>{formatDate(drive.deadline)}</td>
                         <td className={tdCls}><Badge tone={STATUS_TONES[status] || "slate"}>{status}</Badge></td>

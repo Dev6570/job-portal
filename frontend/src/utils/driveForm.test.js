@@ -100,3 +100,26 @@ test("missingProfileFields", () => {
   assert.deepEqual(missingProfileFields({ branch: "CSE", cgpa: 0, batch_year: 2026 }), []);
   assert.deepEqual(missingProfileFields(undefined), []);
 });
+
+test("a form with no picked skills sends an empty required_skills list", () => {
+  assert.deepEqual(emptyDriveForm().requiredSkills, []);
+  assert.deepEqual(buildDrivePayload(validForm()).required_skills, []);
+});
+
+test("picked skills are sent as a copy, in order", () => {
+  const form = validForm({ requiredSkills: ["Python", "Docker"] });
+  const payload = buildDrivePayload(form);
+  assert.deepEqual(payload.required_skills, ["Python", "Docker"]);
+  assert.notEqual(payload.required_skills, form.requiredSkills); // not the same array
+});
+
+test("required skills never end up inside the eligibility rules", () => {
+  const payload = buildDrivePayload(validForm({ requiredSkills: ["Python"] }));
+  assert.deepEqual(Object.keys(payload.eligibility_rules).sort(), ["batch_years", "branches", "max_backlogs", "min_cgpa"]);
+});
+
+test("more than 30 required skills is a form error", () => {
+  const many = Array.from({ length: 31 }, (_, i) => "Skill" + i);
+  assert.ok(validateDriveForm(validForm({ requiredSkills: many }), NOW).requiredSkills);
+  assert.equal(validateDriveForm(validForm({ requiredSkills: many.slice(0, 30) }), NOW).requiredSkills, undefined);
+});
