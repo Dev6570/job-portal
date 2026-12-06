@@ -460,7 +460,8 @@ def test_upload_after_applying_fills_in_and_updates_the_score(world):
     assert _upload(w, w.s1_user, make_pdf(RESUME_LINES)).status_code == 200  # Docker, Python, SQL
     assert _score_in_db(w, app_id) == 50
 
-    assert _upload(w, w.s1_user, make_pdf(["Python Docker Go AWS"])).status_code == 200
+    # "golang", not "Go": a plain "Go" is deliberately not detected (see the parser tests).
+    assert _upload(w, w.s1_user, make_pdf(["Python Docker golang AWS"])).status_code == 200
     assert _score_in_db(w, app_id) == 100
 
     assert w.client.delete("/students/me/resume", headers=_auth(w.s1_user)).status_code == 204
