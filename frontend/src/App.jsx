@@ -19,6 +19,7 @@ import InterviewSlotsPage from "./pages/company/InterviewSlotsPage.jsx";
 import StudentAssessmentsPage from "./pages/student/AssessmentsPage.jsx";
 import TakeAssessmentPage from "./pages/student/TakeAssessmentPage.jsx";
 import CompanyAssessmentPage from "./pages/company/AssessmentPage.jsx";
+import DriveAnalyticsPage from "./pages/company/DriveAnalyticsPage.jsx";
 import StudentProfilePage from "./pages/student/ProfilePage.jsx";
 import NotFoundPage from "./pages/NotFoundPage.jsx";
 
@@ -147,6 +148,15 @@ export default function App() {
         element={
           <ProtectedRoute allowedRoles={[ROLES.COMPANY]}>
             <AppShell><CompanyAssessmentPage /></AppShell>
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/company/drives/:driveId/analytics"
+        element={
+          <ProtectedRoute allowedRoles={[ROLES.COMPANY]}>
+            <AppShell><DriveAnalyticsPage /></AppShell>
           </ProtectedRoute>
         }
       />
