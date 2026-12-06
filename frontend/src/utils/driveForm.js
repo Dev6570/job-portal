@@ -1,6 +1,8 @@
 // Pure helpers for the post-a-drive form. No React, no network, so they can
 // be unit tested with node --test.
 
+import { MAX_REQUIRED_SKILLS } from "./resume.js";
+
 export const DRIVE_TYPES = [
   { value: "job", label: "Job" },
   { value: "internship", label: "Internship" },
@@ -16,6 +18,7 @@ export function emptyDriveForm() {
     minCgpa: "",
     maxBacklogs: "",
     batchYears: "",
+    requiredSkills: [], // canonical skill names picked from GET /skills
     deadline: "", // value of <input type="datetime-local">, e.g. "2026-12-31T18:00"
   };
 }
@@ -70,6 +73,10 @@ export function validateDriveForm(form, now = new Date()) {
     }
   }
 
+  if ((form.requiredSkills || []).length > MAX_REQUIRED_SKILLS) {
+    errors.requiredSkills = "Pick at most " + MAX_REQUIRED_SKILLS + " skills";
+  }
+
   const { invalid } = parseBatchYears(form.batchYears);
   if (invalid.length > 0) {
     errors.batchYears = "Use 4-digit years separated by commas, e.g. 2026, 2027";
@@ -102,6 +109,8 @@ export function buildDrivePayload(form) {
       max_backlogs: isBlank(form.maxBacklogs) ? null : Number(form.maxBacklogs),
       batch_years: parseBatchYears(form.batchYears).years,
     },
+    // Only used to score applicants against their resume; never blocks anyone from applying.
+    required_skills: [...(form.requiredSkills || [])],
     // The datetime-local value is in the browser's local time; send an
     // unambiguous UTC instant (the API rejects deadlines with no timezone).
     deadline: new Date(form.deadline).toISOString(),

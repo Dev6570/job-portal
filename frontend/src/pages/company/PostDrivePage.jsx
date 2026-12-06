@@ -1,11 +1,14 @@
 import { useState } from "react";
 import { Link, Navigate, useNavigate } from "react-router-dom";
 import { createDrive } from "../../api/drives.js";
+import { listSkills } from "../../api/resume.js";
 import { extractErrorMessage } from "../../api/errors.js";
 import { useAuth } from "../../context/AuthContext.jsx";
+import { useLoad } from "../../hooks/useLoad.js";
 import { BRANCHES } from "../../utils/branches.js";
 import { buildDrivePayload, DRIVE_TYPES, emptyDriveForm, validateDriveForm } from "../../utils/driveForm.js";
 import { cardCls, errorBoxCls, inputCls, labelCls, primaryBtnCls, secondaryBtnCls } from "../../components/styles.js";
+import SkillPicker from "../../components/SkillPicker.jsx";
 
 function FieldError({ message }) {
   return message ? <p className="mt-1 text-xs text-red-600" role="alert">{message}</p> : null;
@@ -18,6 +21,7 @@ export default function PostDrivePage() {
   const [errors, setErrors] = useState({});
   const [submitError, setSubmitError] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const skills = useLoad(listSkills);
 
   // The backend enforces this too; the redirect just avoids a form that can only fail.
   if (user && !user.company_profile?.is_verified) {
@@ -138,6 +142,26 @@ export default function PostDrivePage() {
               <FieldError message={errors.batchYears} />
             </div>
           </div>
+        </fieldset>
+
+        <fieldset className="rounded-lg border border-slate-200 p-4">
+          <legend className="px-1 text-sm font-semibold text-slate-900">Skills wanted (optional)</legend>
+          <p className="mb-3 text-xs text-slate-500">
+            Each applicant who uploaded a resume gets a match percentage: how many of these skills it mentions.
+            This never stops anyone from applying.
+          </p>
+          {skills.loading && !skills.data ? (
+            <p className="text-sm text-slate-500">Loading skills...</p>
+          ) : skills.error ? (
+            <p className="text-sm text-amber-800">Could not load the skill list ({skills.error}). You can still post without skills.</p>
+          ) : (
+            <SkillPicker
+              options={skills.data}
+              selected={form.requiredSkills}
+              onChange={(list) => setField("requiredSkills", list)}
+            />
+          )}
+          <FieldError message={errors.requiredSkills} />
         </fieldset>
 
         <div className="flex items-center justify-end gap-3">

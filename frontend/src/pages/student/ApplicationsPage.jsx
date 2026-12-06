@@ -3,6 +3,7 @@ import { listMyApplications } from "../../api/applications.js";
 import { useLoad } from "../../hooks/useLoad.js";
 import { statusLabel, statusTone } from "../../utils/applications.js";
 import { formatDate } from "../../utils/format.js";
+import { formatMatch, matchTone } from "../../utils/resume.js";
 import { cardCls, errorBoxCls, secondaryBtnCls } from "../../components/styles.js";
 import Badge from "../../components/Badge.jsx";
 import EmptyState from "../../components/EmptyState.jsx";
@@ -29,6 +30,14 @@ function ApplicationCard({ application }) {
           <span className="text-slate-400"> - updated {formatDate(application.updated_at)}</span>
         )}
       </p>
+      {application.match_score !== null && application.match_score !== undefined && (
+        <p className="mt-2 text-sm text-slate-600">
+          <Badge tone={matchTone(application.match_score)} className="mr-2 normal-case">
+            {"Skills match " + formatMatch(application.match_score)}
+          </Badge>
+          of the skills this company asked for appear in your resume.
+        </p>
+      )}
 
       <div className="mt-5">
         {application.status === "rejected" ? (

@@ -4,6 +4,7 @@ import { extractErrorMessage } from "../../api/errors.js";
 import { useAuth } from "../../context/AuthContext.jsx";
 import { branchOptions, buildProfilePayload, profileToForm, validateProfileForm } from "../../utils/profileForm.js";
 import { cardCls, errorBoxCls, inputCls, labelCls, primaryBtnCls } from "../../components/styles.js";
+import ResumeCard from "../../components/ResumeCard.jsx";
 
 function FieldError({ message }) {
   return message ? <p className="mt-1 text-xs text-red-600" role="alert">{message}</p> : null;
@@ -101,6 +102,10 @@ export default function StudentProfilePage() {
           </button>
         </div>
       </form>
+
+      <div className="mt-6">
+        <ResumeCard />
+      </div>
     </div>
   );
 }

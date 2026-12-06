@@ -10,6 +10,7 @@ import { missingProfileFields, summarizeRules } from "../../utils/driveForm.js";
 import { formatDate } from "../../utils/format.js";
 import { cardCls, errorBoxCls, primarySmBtnCls } from "../../components/styles.js";
 import Badge from "../../components/Badge.jsx";
+import { SkillBadges } from "../../components/SkillPicker.jsx";
 import EmptyState from "../../components/EmptyState.jsx";
 import Spinner from "../../components/Spinner.jsx";
 
@@ -44,6 +45,7 @@ function DriveCard({ drive, state, applying, error, onApply }) {
           <Badge key={part} tone="slate">{part}</Badge>
         ))}
       </div>
+      <SkillBadges skills={drive.required_skills} />
 
       {eligibility && !eligibility.eligible && (
         <p className="mt-3 text-sm text-amber-800">{eligibility.reason}</p>
