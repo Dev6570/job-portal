@@ -8,6 +8,7 @@ from datetime import datetime, timezone
 from pydantic import BaseModel, Field, field_validator
 
 from app.models import DriveStatus, DriveType
+from app.resume.taxonomy import canonical_skill
 
 
 class EligibilityRules(BaseModel):
@@ -47,6 +48,21 @@ class EligibilityRules(BaseModel):
         return sorted(set(value))
 
 
+def _clean_required_skills(value: list[str]) -> list[str]:
+    """Canonical, de-duplicated skill names; anything outside the taxonomy is an
+    error (it could never match a parsed resume, so every student would score 0)."""
+    seen: set[str] = set()
+    cleaned: list[str] = []
+    for item in value:
+        name = canonical_skill(item)
+        if name is None:
+            raise ValueError("unknown skill " + repr(item) + "; pick skills from GET /skills")
+        if name not in seen:
+            seen.add(name)
+            cleaned.append(name)
+    return cleaned
+
+
 def _require_aware(value: datetime) -> datetime:
     if value.tzinfo is None:
         raise ValueError("deadline must include a timezone, e.g. 2026-12-31T18:00:00Z")
@@ -72,12 +88,19 @@ class DriveCreate(BaseModel):
     description: str | None = Field(default=None, max_length=5000)
     ctc_or_stipend: str | None = Field(default=None, max_length=100)
     eligibility_rules: EligibilityRules = Field(default_factory=EligibilityRules)
+    # Skills the company wants; used only to compute applicants' match score.
+    required_skills: list[str] = Field(default_factory=list, max_length=30)
     deadline: datetime
 
     @field_validator("title")
     @classmethod
     def _title(cls, value: str) -> str:
         return _clean_title(value)
+
+    @field_validator("required_skills")
+    @classmethod
+    def _skills(cls, value: list[str]) -> list[str]:
+        return _clean_required_skills(value)
 
     @field_validator("deadline")
     @classmethod
@@ -93,6 +116,7 @@ class DriveUpdate(BaseModel):
     description: str | None = Field(default=None, max_length=5000)
     ctc_or_stipend: str | None = Field(default=None, max_length=100)
     eligibility_rules: EligibilityRules | None = None
+    required_skills: list[str] | None = Field(default=None, max_length=30)
     deadline: datetime | None = None
     status: DriveStatus | None = None
 
@@ -100,6 +124,11 @@ class DriveUpdate(BaseModel):
     @classmethod
     def _title(cls, value: str | None) -> str | None:
         return None if value is None else _clean_title(value)
+
+    @field_validator("required_skills")
+    @classmethod
+    def _skills(cls, value: list[str] | None) -> list[str] | None:
+        return None if value is None else _clean_required_skills(value)
 
     @field_validator("deadline")
     @classmethod
@@ -126,6 +155,7 @@ class DriveOut(BaseModel):
     description: str | None
     ctc_or_stipend: str | None
     eligibility_rules: EligibilityRules
+    required_skills: list[str]
     deadline: datetime
     status: DriveStatus
     created_at: datetime

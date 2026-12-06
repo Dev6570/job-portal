@@ -17,6 +17,7 @@ from app.auth.dependencies import require_role
 from app.database import get_db
 from app.drives.eligibility import is_eligible
 from app.models import Application, Drive, DriveStatus, User, UserRole, utcnow
+from app.resume.service import score_for
 
 router = APIRouter(prefix="/applications", tags=["applications"])
 
@@ -108,7 +109,9 @@ def apply_to_drive(
     if not eligible:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not eligible: " + reason)
 
-    app_row = Application(drive_id=drive.id, student_id=student.id)
+    # Match score from the student's parsed resume vs the drive's required skills
+    # (None when either side has nothing to compare).
+    app_row = Application(drive_id=drive.id, student_id=student.id, match_score=score_for(student, drive))
     db.add(app_row)
     try:
         db.commit()
