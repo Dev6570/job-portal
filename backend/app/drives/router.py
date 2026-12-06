@@ -15,11 +15,12 @@ from app.drives.schemas import (
     EligibilityRules,
 )
 from app.models import Company, Drive, DriveStatus, Student, User, UserRole, utcnow
+from app.resume.service import recompute_for_drive
 
 router = APIRouter(prefix="/drives", tags=["drives"])
 
 # Fields on PATCH that map to NOT NULL columns: sending an explicit null is an error.
-_NON_NULLABLE_UPDATE_FIELDS = ("title", "type", "eligibility_rules", "deadline", "status")
+_NON_NULLABLE_UPDATE_FIELDS = ("title", "type", "eligibility_rules", "required_skills", "deadline", "status")
 
 
 def _is_open(drive: Drive) -> bool:
@@ -36,6 +37,7 @@ def _to_out(drive: Drive, eligibility: EligibilityOut | None = None) -> DriveOut
         description=drive.description,
         ctc_or_stipend=drive.ctc_or_stipend,
         eligibility_rules=EligibilityRules.model_validate(drive.eligibility_rules_json or {}),
+        required_skills=list(drive.required_skills or []),
         deadline=drive.deadline,
         status=drive.status,
         created_at=drive.created_at,
@@ -91,6 +93,7 @@ def create_drive(
         description=payload.description,
         ctc_or_stipend=payload.ctc_or_stipend,
         eligibility_rules_json=payload.eligibility_rules.model_dump(),
+        required_skills=payload.required_skills,
         deadline=payload.deadline,
     )
     db.add(drive)
@@ -208,6 +211,10 @@ def update_drive(
         drive.eligibility_rules_json = payload.eligibility_rules.model_dump()
     for field, value in changes.items():
         setattr(drive, field, value)
+
+    # Changing the required skills makes every live applicant's match score stale.
+    if "required_skills" in changes:
+        recompute_for_drive(db, drive)
 
     db.commit()
     db.refresh(drive)

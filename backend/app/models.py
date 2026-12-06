@@ -72,8 +72,10 @@ class Student(Base):
     cgpa: Mapped[float | None] = mapped_column()
     backlogs: Mapped[int] = mapped_column(Integer, default=0)
     batch_year: Mapped[int | None] = mapped_column(Integer)
-    # Populated by Member D's resume parser: {"skills": [...], "education": [...], ...}
-    skills_json: Mapped[dict | None] = mapped_column(Text)
+    # Owned by the resume parser (POST /students/me/resume); never writable through
+    # PATCH /students/me. Shape: {"skills": [...canonical names...], "source": "pdf"|"docx",
+    # "parsed_at": ISO-8601 UTC, "text_chars": int}. NULL = no resume uploaded.
+    skills_json: Mapped[dict | None] = mapped_column(JSONB)
 
     user: Mapped["User"] = relationship(back_populates="student_profile")
 
@@ -131,6 +133,9 @@ class Drive(Base):
     # {"branches": [...], "min_cgpa": 7.5, "max_backlogs": 0, "batch_years": [...]}
     # Validated by EligibilityRules on write; evaluated by app/drives/eligibility.py.
     eligibility_rules_json: Mapped[dict] = mapped_column(JSONB, nullable=False, default=dict)
+    # Canonical skill names (app/resume/taxonomy.py) a company wants. Not an
+    # eligibility gate: it only feeds applications.match_score.
+    required_skills: Mapped[list] = mapped_column(JSONB, nullable=False, default=list, server_default="[]")
     deadline: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     status: Mapped[DriveStatus] = mapped_column(Enum(DriveStatus), default=DriveStatus.open, nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
