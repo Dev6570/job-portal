@@ -78,6 +78,13 @@ def test_single_letter_and_common_word_names_need_explicit_wording():
     assert extract_skills("C programming, R programming and golang") == ["C", "Go", "R"]
 
 
+def test_plain_go_in_a_skills_list_is_a_known_limitation():
+    # "Go" alone is not detected, because "go" is an ordinary English word.
+    # Only "golang" counts. If detection is ever made smarter, change this test on purpose.
+    assert extract_skills("Skills: Python, Go") == ["Python"]
+    assert extract_skills("Skills: Python, Golang") == ["Go", "Python"]
+
+
 def test_everyday_english_words_do_not_trigger_skills():
     assert extract_skills("go to the rest of the team, express interest, excel in your role, spring season") == []
 
@@ -109,11 +116,15 @@ def test_empty_text_has_no_skills():
 
 
 def test_detection_stays_fast_on_huge_or_hostile_text():
+    # Detection is linear in the (capped) text length: about 0.15s per input here
+    # and roughly 1s per input on a slow Windows laptop. The bound is generous on
+    # purpose: it exists to catch catastrophic regex backtracking, which would
+    # take minutes, not to measure speed.
     started = time.monotonic()
     extract_skills("a" * 500_000)
     extract_skills(("c+ " * 100_000) + "python")
     extract_skills(("java " * 60_000))
-    assert time.monotonic() - started < 3
+    assert time.monotonic() - started < 10
 
 
 # ---------- scoring ----------
