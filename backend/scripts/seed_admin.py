@@ -1,4 +1,4 @@
-﻿"""Create the first admin user for a fresh environment.
+"""Create the first admin user for a fresh environment.
 
 Usage (PowerShell, from the backend folder):
     $env:ADMIN_EMAIL = "you@example.com"
