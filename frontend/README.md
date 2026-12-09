@@ -4,7 +4,7 @@
     cd frontend
     copy .env.example .env      (PowerShell: Copy-Item .env.example .env)
     npm install
-    npm run dev                 (must be http://localhost:5173 - the backend CORS allows only that origin)
+    npm run dev                 (use http://localhost:5173 - it is the backend's default CORS origin; see CORS_ORIGINS in backend/.env.example to change it)
 
 ## Test
     npm test                    (Node's built-in test runner; covers the auth/session logic)
