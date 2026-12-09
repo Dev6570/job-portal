@@ -10,6 +10,7 @@ from app.resume.router import router as resume_router
 from app.analytics.router import router as analytics_router
 from app.audit import AuditLogMiddleware
 from app.auth.router import router as auth_router
+from app.config import settings
 from app.drives.router import router as drives_router
 from app.interviews.router import router as interviews_router
 from app.notifications.router import router as notifications_router
@@ -26,10 +27,12 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(title="Job & Internship Management Portal API", lifespan=lifespan)
 
-# TODO(team): tighten this to the deployed frontend origin only before production.
+# Allowed browser origins come from the CORS_ORIGINS setting (comma-separated,
+# validated at startup). It defaults to the local Vite dev server only; set it
+# to the deployed frontend origin(s) in production.
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173"],
+    allow_origins=settings.cors_origin_list,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],

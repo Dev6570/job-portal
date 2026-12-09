@@ -25,6 +25,14 @@ Run the API:
 uvicorn app.main:app --reload
 ```
 
+Configuration (`.env`; see `.env.example`):
+
+- `CORS_ORIGINS` - comma-separated list of browser origins allowed to call the API, for example
+  `https://jobs.example.com,https://admin.example.com`. Each entry must be exactly `scheme://host[:port]`:
+  no trailing slash, no path, and no `*` (the API uses credentialed requests, so a wildcard is refused).
+  The app refuses to start with a clear message if the value is invalid. When unset it allows only
+  `http://localhost:5173`, so local development needs no change. In production, set it explicitly.
+
 Run tests:
 ```
 pytest
